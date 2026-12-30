@@ -1,3 +1,4 @@
+
 import { IMAGE_BASE } from "../config";
 
 import React, { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ function BrowseItems() {
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
     const [type, setType] = useState("All");
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -25,6 +27,22 @@ function BrowseItems() {
         } catch (error) {
             console.log(error);
         }
+    };
+
+    // Handle Cloudinary URLs and old local image paths
+    const getImageUrl = (image) => {
+        if (!image || image.trim() === "") {
+            return "";
+        }
+
+        if (
+            image.startsWith("http://") ||
+            image.startsWith("https://")
+        ) {
+            return image;
+        }
+
+        return IMAGE_BASE + image;
     };
 
     const filteredItems = items.filter((item) => {
@@ -66,7 +84,6 @@ function BrowseItems() {
                 </div>
             </div>
 
-
             <div className="filter-box">
 
                 <input
@@ -105,7 +122,6 @@ function BrowseItems() {
 
             </div>
 
-
             <div className="items-grid">
 
                 {filteredItems.length === 0 ? (
@@ -139,11 +155,11 @@ function BrowseItems() {
                                     item.image.trim() !== "" ? (
 
                                     <img
-                                        src={
-                                            IMAGE_BASE +
-                                            item.image
-                                        }
+                                        src={getImageUrl(item.image)}
                                         alt={item.item_name}
+                                        onError={(e) => {
+                                            e.target.style.display = "none";
+                                        }}
                                     />
 
                                 ) : (
@@ -155,7 +171,6 @@ function BrowseItems() {
                                 )}
 
                             </div>
-
 
                             {/* ITEM TYPE */}
 
@@ -173,13 +188,11 @@ function BrowseItems() {
 
                             </div>
 
-
                             {/* ITEM NAME */}
 
                             <h2>
                                 {item.item_name}
                             </h2>
-
 
                             {/* DESCRIPTION */}
 
@@ -187,7 +200,6 @@ function BrowseItems() {
                                 {item.description ||
                                     "No description provided."}
                             </p>
-
 
                             {/* ITEM INFORMATION */}
 
@@ -221,7 +233,6 @@ function BrowseItems() {
 
                             </div>
 
-
                             {/* REPORTED BY */}
 
                             <div className="reported-user">
@@ -252,7 +263,6 @@ function BrowseItems() {
 
                             </div>
 
-
                             {/* VIEW DETAILS */}
 
                             <button
@@ -278,5 +288,3 @@ function BrowseItems() {
 }
 
 export default BrowseItems;
-
-
