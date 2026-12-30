@@ -12,15 +12,20 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
 
 // Read submitted data
 $data = $_POST;
+$rawData = file_get_contents("php://input");
 
 if (empty($data)) {
-    $rawData = file_get_contents("php://input");
+    parse_str($rawData, $data);
+}
 
-    $data = json_decode($rawData, true);
-
-    if (!is_array($data)) {
-        parse_str($rawData, $data);
-    }
+// Temporary debugging
+if (empty($data)) {
+    echo json_encode([
+        "debug_post" => array_keys($_POST),
+        "debug_raw_length" => strlen($rawData),
+        "debug_content_type" => $_SERVER["CONTENT_TYPE"] ?? "missing"
+    ]);
+    exit;
 }
 
 $name = trim($data["name"] ?? "");
