@@ -1,7 +1,14 @@
+
 <?php
-// Copy this file to db.php and enter your own database password.
+
+$host = getenv("DB_HOST");
+$port = getenv("DB_PORT") ?: "5432";
+$dbname = getenv("DB_NAME");
+$user = getenv("DB_USER");
+$password = getenv("DB_PASSWORD");
+
 $conn = pg_connect(
-    "host=localhost port=5432 dbname=lost_found_campus user=postgres password=YOUR_PASSWORD"
+    "host=$host port=$port dbname=$dbname user=$user password=$password sslmode=require"
 );
 
 if ($conn === false) {
