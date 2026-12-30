@@ -1,47 +1,64 @@
 <?php
 
-// Prevent output before headers
 ob_start();
 
-// CORS and response headers
 header("Access-Control-Allow-Origin: https://landfwebsite.vercel.app");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json; charset=UTF-8");
+header("Content-Type: application/json");
 
-// Handle browser preflight request
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+if ($_SERVER["REQUEST_METHOD"] == "OPTIONS") {
     http_response_code(200);
     exit;
 }
 
-// Read submitted form data
-$postData = $_POST;
+// Read login details
+$email = $_POST["email"] ?? "";
+$password = $_POST["password"] ?? "";
+$login_type = $_POST["login_type"] ?? "";
 
-if (empty($postData)) {
-    parse_str(file_get_contents("php://input"), $postData);
+// Handle URL-encoded request if POST values are empty
+if (empty($email) || empty($password)) {
+    $rawData = file_get_contents("php://input");
+    parse_str($rawData, $data);
+
+    $email = $data["email"] ?? $email;
+    $password = $data["password"] ?? $password;
+    $login_type = $data["login_type"] ?? $login_type;
 }
 
-$email = trim($postData["email"] ?? "");
-$password = $postData["password"] ?? "";
-$login_type = $postData["login_type"] ?? "user";
+$email = trim($email);
 
-// Check empty fields
-if ($email === "" || $password === "") {
-    echo json_encode([
-        "success" => false,
-        "message" => "Please enter email and password."
-    ]);
-    exit;
-}
-
-// Connect to database
 include "db.php";
 
-// Admin login
+// ------------------------------------
+// ADMIN LOGIN
+// ------------------------------------
+
 if ($login_type === "admin") {
 
-    $adminSql = "
+    // Default admin login
+    if (
+        strtolower($email) === "admin2@stellamaris.com" &&
+        $password === "this"
+    ) {
+
+        echo json_encode([
+            "success" => true,
+            "message" => "Admin login successful",
+            "type" => "admin",
+            "id" => "default_admin",
+            "name" => "Administrator",
+            "email" => "admin2@stellamaris.com",
+            "role" => "admin",
+            "status" => "Active"
+        ]);
+
+        exit;
+    }
+
+    // Database admin login
+    $sql = "
         SELECT id, name, email, password, role,
                COALESCE(status, 'Active') AS status
         FROM users
@@ -49,13 +66,9 @@ if ($login_type === "admin") {
         AND LOWER(role) = 'admin'
     ";
 
-    $adminResult = pg_query_params(
-        $conn,
-        $adminSql,
-        [$email]
-    );
+    $result = pg_query_params($conn, $sql, [$email]);
 
-    if ($adminResult === false) {
+    if ($result === false) {
         echo json_encode([
             "success" => false,
             "message" => "Database query failed."
@@ -63,20 +76,20 @@ if ($login_type === "admin") {
         exit;
     }
 
-    if (pg_num_rows($adminResult) === 0) {
+    if (pg_num_rows($result) === 0) {
         echo json_encode([
             "success" => false,
-            "message" => "Invalid admin email or password."
+            "message" => "Invalid admin email or password"
         ]);
         exit;
     }
 
-    $admin = pg_fetch_assoc($adminResult);
+    $admin = pg_fetch_assoc($result);
 
-    if ($admin["status"] === "Blocked") {
+    if (strtolower($admin["status"]) === "blocked") {
         echo json_encode([
             "success" => false,
-            "message" => "Your admin account has been blocked."
+            "message" => "Your account has been blocked"
         ]);
         exit;
     }
@@ -84,7 +97,7 @@ if ($login_type === "admin") {
     if ($password !== $admin["password"]) {
         echo json_encode([
             "success" => false,
-            "message" => "Invalid admin email or password."
+            "message" => "Invalid admin email or password"
         ]);
         exit;
     }
@@ -96,14 +109,18 @@ if ($login_type === "admin") {
         "id" => $admin["id"],
         "name" => $admin["name"],
         "email" => $admin["email"],
-        "role" => "admin",
+        "role" => $admin["role"],
         "status" => $admin["status"]
     ]);
 
     exit;
 }
 
-// Normal user login
+
+// ------------------------------------
+// STUDENT LOGIN
+// ------------------------------------
+
 $sql = "
     SELECT id, name, email, password, role,
            COALESCE(status, 'Active') AS status
@@ -111,11 +128,7 @@ $sql = "
     WHERE LOWER(email) = LOWER($1)
 ";
 
-$result = pg_query_params(
-    $conn,
-    $sql,
-    [$email]
-);
+$result = pg_query_params($conn, $sql, [$email]);
 
 if ($result === false) {
     echo json_encode([
@@ -128,18 +141,18 @@ if ($result === false) {
 if (pg_num_rows($result) === 0) {
     echo json_encode([
         "success" => false,
-        "message" => "Invalid email or password."
+        "message" => "Invalid email or password"
     ]);
     exit;
 }
 
 $user = pg_fetch_assoc($result);
 
-// Blocked user check
-if ($user["status"] === "Blocked") {
+// Blocked account check
+if (strtolower($user["status"]) === "blocked") {
     echo json_encode([
         "success" => false,
-        "message" => "Your account has been blocked."
+        "message" => "Your account has been blocked"
     ]);
     exit;
 }
@@ -148,7 +161,7 @@ if ($user["status"] === "Blocked") {
 if (strtolower($user["role"]) === "admin") {
     echo json_encode([
         "success" => false,
-        "message" => "Please use Admin Login for this account."
+        "message" => "Please use Admin Login"
     ]);
     exit;
 }
@@ -157,12 +170,12 @@ if (strtolower($user["role"]) === "admin") {
 if ($password !== $user["password"]) {
     echo json_encode([
         "success" => false,
-        "message" => "Invalid email or password."
+        "message" => "Invalid email or password"
     ]);
     exit;
 }
 
-// Successful user login
+// Successful student login
 echo json_encode([
     "success" => true,
     "message" => "Login successful",
