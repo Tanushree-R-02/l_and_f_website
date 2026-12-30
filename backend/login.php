@@ -1,45 +1,46 @@
 
 <?php
 
-include "db.php";
+// Prevent output before headers
+ob_start();
 
+// CORS and response headers
 header("Access-Control-Allow-Origin: https://landfwebsite.vercel.app");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json");
+header("Content-Type: application/json; charset=UTF-8");
 
-if ($_SERVER["REQUEST_METHOD"] == "OPTIONS") {
+// Handle browser preflight request
+if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+    http_response_code(200);
     exit;
 }
 
+// Read submitted form data
+$postData = $_POST;
 
-$email = $_POST["email"] ?? "";
-$password = $_POST["password"] ?? "";
-$login_type = $_POST["login_type"] ?? "user";
+if (empty($postData)) {
+    parse_str(file_get_contents("php://input"), $postData);
+}
 
+$email = trim($postData["email"] ?? "");
+$password = $postData["password"] ?? "";
+$login_type = $postData["login_type"] ?? "user";
 
-/* =========================
-   CHECK EMPTY FIELDS
-========================= */
-
-if ($email == "" || $password == "") {
-
+// Check empty fields
+if ($email === "" || $password === "") {
     echo json_encode([
         "success" => false,
         "message" => "Please enter email and password."
     ]);
-
     exit;
 }
 
+// Connect to database
+include "db.php";
 
-/* =========================
-   ADMIN LOGIN
-========================= */
-
-if ($login_type == "admin") {
-
-    /* Check admins created in database */
+// Admin login
+if ($login_type === "admin") {
 
     $adminSql = "
         SELECT id, name, email, password, role,
@@ -49,66 +50,45 @@ if ($login_type == "admin") {
         AND LOWER(role) = 'admin'
     ";
 
-
     $adminResult = pg_query_params(
         $conn,
         $adminSql,
         [$email]
     );
 
-
     if ($adminResult === false) {
-
         echo json_encode([
             "success" => false,
             "message" => "Database query failed."
         ]);
-
         exit;
     }
 
-
-    if (pg_num_rows($adminResult) == 0) {
-
+    if (pg_num_rows($adminResult) === 0) {
         echo json_encode([
             "success" => false,
             "message" => "Invalid admin email or password."
         ]);
-
         exit;
     }
 
-
     $admin = pg_fetch_assoc($adminResult);
 
-
-    /* Blocked admin check */
-
-    if ($admin["status"] == "Blocked") {
-
+    if ($admin["status"] === "Blocked") {
         echo json_encode([
             "success" => false,
             "message" => "Your admin account has been blocked."
         ]);
-
         exit;
     }
 
-
-    /* Password check */
-
     if ($password !== $admin["password"]) {
-
         echo json_encode([
             "success" => false,
             "message" => "Invalid admin email or password."
         ]);
-
         exit;
     }
-
-
-    /* New admin login successful */
 
     echo json_encode([
         "success" => true,
@@ -124,11 +104,7 @@ if ($login_type == "admin") {
     exit;
 }
 
-
-/* =========================
-   NORMAL USER LOGIN
-========================= */
-
+// Normal user login
 $sql = "
     SELECT id, name, email, password, role,
            COALESCE(status, 'Active') AS status
@@ -136,88 +112,58 @@ $sql = "
     WHERE LOWER(email) = LOWER($1)
 ";
 
-
 $result = pg_query_params(
     $conn,
     $sql,
     [$email]
 );
 
-
 if ($result === false) {
-
     echo json_encode([
         "success" => false,
         "message" => "Database query failed."
     ]);
-
     exit;
 }
 
-
-if (pg_num_rows($result) == 0) {
-
+if (pg_num_rows($result) === 0) {
     echo json_encode([
         "success" => false,
         "message" => "Invalid email or password."
     ]);
-
     exit;
 }
 
-
 $user = pg_fetch_assoc($result);
 
-
-/* =========================
-   BLOCKED USER CHECK
-========================= */
-
-if ($user["status"] == "Blocked") {
-
+// Blocked user check
+if ($user["status"] === "Blocked") {
     echo json_encode([
         "success" => false,
         "message" => "Your account has been blocked."
     ]);
-
     exit;
 }
 
-
-/* =========================
-   ADMIN ACCOUNT CHECK
-========================= */
-
-if (strtolower($user["role"]) == "admin") {
-
+// Admin account check
+if (strtolower($user["role"]) === "admin") {
     echo json_encode([
         "success" => false,
         "message" => "Please use Admin Login for this account."
     ]);
-
     exit;
 }
 
-
-/* =========================
-   PASSWORD CHECK
-========================= */
-
+// Password check
 if ($password !== $user["password"]) {
-
     echo json_encode([
         "success" => false,
         "message" => "Invalid email or password."
     ]);
-
     exit;
 }
 
-
-/* =========================
-   NORMAL LOGIN SUCCESS
-========================= */
-
+// Successful user login
 echo json_encode([
     "success" => true,
     "message" => "Login successful",
@@ -229,6 +175,5 @@ echo json_encode([
     "status" => $user["status"]
 ]);
 
+exit;
 ?>
-
-
