@@ -1,14 +1,32 @@
-
 <?php
 
-include "db.php";
+// IMPORTANT: No spaces or blank lines before <?php
 
+// CORS headers
 header("Access-Control-Allow-Origin: https://landfwebsite.vercel.app");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json");
+header("Content-Type: application/json; charset=UTF-8");
+header("Vary: Origin");
 
-if ($_SERVER["REQUEST_METHOD"] == "OPTIONS") {
+// Handle preflight request
+if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+    http_response_code(204);
+    exit;
+}
+
+// Include database connection AFTER headers
+require_once __DIR__ . "/db.php";
+
+// Check database connection
+if (!isset($conn) || $conn === false) {
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Database connection failed."
+    ]);
+
     exit;
 }
 
@@ -16,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "OPTIONS") {
    GET LOST ITEMS
 ========================= */
 
-if ($_SERVER["REQUEST_METHOD"] == "GET") {
+if ($_SERVER["REQUEST_METHOD"] === "GET") {
 
     $sql = "
         SELECT
@@ -47,14 +65,15 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
 
     $result = pg_query($conn, $sql);
 
-    if (!$result) {
+    if ($result === false) {
+
+        error_log("Item verification fetch failed: " . pg_last_error($conn));
 
         http_response_code(500);
 
         echo json_encode([
             "success" => false,
-            "message" => "Unable to fetch Lost items.",
-            "error" => pg_last_error($conn)
+            "message" => "Unable to fetch Lost items."
         ]);
 
         exit;
@@ -74,7 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
    VERIFY / REJECT ITEM
 ========================= */
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $item_id = $_POST["item_id"] ?? "";
     $status = $_POST["status"] ?? "";
@@ -83,7 +102,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_POST["rejection_reason"] ?? ""
     );
 
-    if ($item_id == "" || !is_numeric($item_id)) {
+    if ($item_id === "" || !is_numeric($item_id)) {
+
+        http_response_code(400);
 
         echo json_encode([
             "success" => false,
@@ -98,6 +119,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $status !== "Rejected"
     ) {
 
+        http_response_code(400);
+
         echo json_encode([
             "success" => false,
             "message" => "Invalid verification status."
@@ -110,6 +133,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $status === "Rejected" &&
         $rejection_reason === ""
     ) {
+
+        http_response_code(400);
 
         echo json_encode([
             "success" => false,
@@ -165,17 +190,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         echo json_encode([
             "success" => false,
-            "message" => "Unable to update item.",
-            "error" => pg_last_error($conn)
+            "message" => "Unable to update item."
         ]);
     }
 
     exit;
 }
 
+// Invalid request
+http_response_code(405);
+
 echo json_encode([
     "success" => false,
     "message" => "Invalid request method."
 ]);
-
-?>
