@@ -18,22 +18,12 @@ if (empty($data)) {
     parse_str($rawData, $data);
 }
 
-// Temporary debugging
-if (empty($data)) {
-    echo json_encode([
-        "debug_post" => array_keys($_POST),
-        "debug_raw_length" => strlen($rawData),
-        "debug_content_type" => $_SERVER["CONTENT_TYPE"] ?? "missing"
-    ]);
-    exit;
-}
-
 $name = trim($data["name"] ?? "");
 $email = trim($data["email"] ?? "");
-$password = $data["password"] ?? "";
+$student_password = $data["password"] ?? "";
 
 // Validate fields
-if ($name === "" || $email === "" || $password === "") {
+if ($name === "" || $email === "" || $student_password === "") {
     echo json_encode([
         "success" => false,
         "message" => "Name, email and password are required."
@@ -44,14 +34,14 @@ if ($name === "" || $email === "" || $password === "") {
 // Connect database
 include "db.php";
 
-// Insert user
+// Insert student using the submitted password
 $sql = "INSERT INTO users (name, email, password)
         VALUES ($1, $2, $3)";
 
 $result = pg_query_params(
     $conn,
     $sql,
-    [$name, $email, $password]
+    [$name, $email, $student_password]
 );
 
 if ($result) {
