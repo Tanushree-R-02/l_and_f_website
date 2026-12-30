@@ -102,6 +102,22 @@ function Dashboard() {
         item => item.item_type === "Found"
     ).length;
 
+    // Handle both Cloudinary URLs and old local image paths
+    const getImageUrl = (image) => {
+        if (!image || image.trim() === "") {
+            return "";
+        }
+
+        if (
+            image.startsWith("http://") ||
+            image.startsWith("https://")
+        ) {
+            return image;
+        }
+
+        return IMAGE_BASE + image;
+    };
+
     return (
         <div className="page">
 
@@ -202,11 +218,11 @@ function Dashboard() {
                                     item.image.trim() !== "" ? (
 
                                     <img
-                                        src={
-                                            IMAGE_BASE +
-                                            item.image
-                                        }
+                                        src={getImageUrl(item.image)}
                                         alt={item.item_name}
+                                        onError={(e) => {
+                                            e.target.style.display = "none";
+                                        }}
                                     />
 
                                 ) : (
@@ -316,4 +332,3 @@ function Dashboard() {
 }
 
 export default Dashboard;
-
