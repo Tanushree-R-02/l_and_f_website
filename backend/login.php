@@ -43,11 +43,15 @@ include "db.php";
 
 if ($login_type === "admin") {
 
+    error_log("ADMIN BRANCH REACHED");
+
     // Default admin login
     if (
         strtolower($email) === "admin2@stellamaris.com" &&
         $password === "this"
     ) {
+
+        error_log("DEFAULT ADMIN MATCHED");
 
         echo json_encode([
             "success" => true,
@@ -62,6 +66,8 @@ if ($login_type === "admin") {
 
         exit;
     }
+
+    error_log("DEFAULT ADMIN NOT MATCHED");
 
     // Database admin login
     $sql = "
