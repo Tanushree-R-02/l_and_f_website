@@ -1,9 +1,10 @@
-
 FROM php:8.2-apache
 
-# Install PostgreSQL dependencies and PHP extensions
-RUN apt-get update && apt-get install -y libpq-dev \
-    && docker-php-ext-install pgsql pdo_pgsql \
+# Install PostgreSQL and cURL dependencies
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    libcurl4-openssl-dev \
+    && docker-php-ext-install pgsql pdo_pgsql curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Configure Apache to use port 10000
