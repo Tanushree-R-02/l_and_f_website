@@ -30,11 +30,12 @@ if (empty($email) || empty($password)) {
 $email = trim($email);
 $login_type = trim($login_type);
 
-// TEMPORARY DEBUGGING
+// Temporary debugging
 error_log("LOGIN DEBUG: email=[" . $email . "]");
 error_log("LOGIN DEBUG: login_type=[" . $login_type . "]");
 error_log("LOGIN DEBUG: password_length=" . strlen($password));
 
+// Connect to database
 include "db.php";
 
 // ------------------------------------
@@ -46,10 +47,10 @@ if ($login_type === "admin") {
     error_log("ADMIN BRANCH REACHED");
 
     // Default admin login
-    if (
-        strtolower($email) === "admin2@stellamaris.com" &&
-        $password === "this"
-    ) {
+    $emailMatch = (strtolower($email) === "admin2@stellamaris.com");
+    $passwordMatch = ($password === "this");
+
+    if ($emailMatch && $passwordMatch) {
 
         error_log("DEFAULT ADMIN MATCHED");
 
@@ -67,64 +68,17 @@ if ($login_type === "admin") {
         exit;
     }
 
+    // Temporary diagnostic response
     error_log("DEFAULT ADMIN NOT MATCHED");
 
-    // Database admin login
-    $sql = "
-        SELECT id, name, email, password, role,
-               COALESCE(status, 'Active') AS status
-        FROM users
-        WHERE LOWER(email) = LOWER($1)
-        AND LOWER(role) = 'admin'
-    ";
-
-    $result = pg_query_params($conn, $sql, [$email]);
-
-    if ($result === false) {
-        error_log("ADMIN DEBUG: Database query failed.");
-
-        echo json_encode([
-            "success" => false,
-            "message" => "Database query failed."
-        ]);
-        exit;
-    }
-
-    if (pg_num_rows($result) === 0) {
-        echo json_encode([
-            "success" => false,
-            "message" => "Invalid admin email or password"
-        ]);
-        exit;
-    }
-
-    $admin = pg_fetch_assoc($result);
-
-    if (strtolower($admin["status"]) === "blocked") {
-        echo json_encode([
-            "success" => false,
-            "message" => "Your account has been blocked"
-        ]);
-        exit;
-    }
-
-    if ($password !== $admin["password"]) {
-        echo json_encode([
-            "success" => false,
-            "message" => "Invalid admin email or password"
-        ]);
-        exit;
-    }
-
     echo json_encode([
-        "success" => true,
-        "message" => "Admin login successful",
-        "type" => "admin",
-        "id" => $admin["id"],
-        "name" => $admin["name"],
-        "email" => $admin["email"],
-        "role" => $admin["role"],
-        "status" => $admin["status"]
+        "success" => false,
+        "debug" => true,
+        "email_received" => $email,
+        "login_type_received" => $login_type,
+        "password_length" => strlen($password),
+        "email_match" => $emailMatch,
+        "password_match" => $passwordMatch
     ]);
 
     exit;
@@ -144,18 +98,22 @@ $sql = "
 $result = pg_query_params($conn, $sql, [$email]);
 
 if ($result === false) {
+
     echo json_encode([
         "success" => false,
         "message" => "Database query failed."
     ]);
+
     exit;
 }
 
 if (pg_num_rows($result) === 0) {
+
     echo json_encode([
         "success" => false,
         "message" => "Invalid email or password"
     ]);
+
     exit;
 }
 
@@ -163,28 +121,34 @@ $user = pg_fetch_assoc($result);
 
 // Blocked account check
 if (strtolower($user["status"]) === "blocked") {
+
     echo json_encode([
         "success" => false,
         "message" => "Your account has been blocked"
     ]);
+
     exit;
 }
 
 // Admin account check
 if (strtolower($user["role"]) === "admin") {
+
     echo json_encode([
         "success" => false,
         "message" => "Please use Admin Login"
     ]);
+
     exit;
 }
 
 // Password check
 if ($password !== $user["password"]) {
+
     echo json_encode([
         "success" => false,
         "message" => "Invalid email or password"
     ]);
+
     exit;
 }
 
