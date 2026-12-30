@@ -17,7 +17,7 @@ function MyMatches() {
         try {
 
             const response = await axios.get(
-                "http://localhost/lost-found-api/items.php"
+                "https://l-and-f-website.onrender.com/items.php"
             );
 
             const allItems = Array.isArray(response.data)
@@ -311,3 +311,4 @@ function MyMatches() {
 }
 
 export default MyMatches;
+

@@ -11,7 +11,7 @@ function ItemVerification() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const API = "http://localhost/lost-found-api/item_verification.php";
+    const API = "https://l-and-f-website.onrender.com/item_verification.php";
 
     // Fetch Lost items
     const fetchItems = () => {
@@ -377,3 +377,4 @@ function ItemVerification() {
 }
 
 export default ItemVerification;
+

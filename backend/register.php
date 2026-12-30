@@ -3,7 +3,7 @@
 
 include "db.php";
 
-header("Access-Control-Allow-Origin: http://localhost:3000");
+header("Access-Control-Allow-Origin: https://landfwebsite.vercel.app");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
@@ -25,3 +25,4 @@ if ($result) {
 } else {
     echo "Registration failed";
 }
+

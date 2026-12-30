@@ -21,7 +21,7 @@ function ItemDetails() {
     const getItemDetails = useCallback(async () => {
         try {
             const itemsResponse = await axios.get(
-                "http://localhost/lost-found-api/items.php"
+                "https://l-and-f-website.onrender.com/items.php"
             );
 
             const allItems = itemsResponse.data;
@@ -43,7 +43,7 @@ function ItemDetails() {
                 foundItem.item_type.toLowerCase() === "found"
             ) {
                 const claimsResponse = await axios.get(
-                    "http://localhost/lost-found-api/claims.php"
+                    "https://l-and-f-website.onrender.com/claims.php"
                 );
 
                 const allClaims = Array.isArray(claimsResponse.data)
@@ -157,7 +157,7 @@ function ItemDetails() {
         try {
             // Check claims again before submitting
             const claimsResponse = await axios.get(
-                "http://localhost/lost-found-api/claims.php"
+                "https://l-and-f-website.onrender.com/claims.php"
             );
 
             const allClaims = Array.isArray(claimsResponse.data)
@@ -222,7 +222,7 @@ function ItemDetails() {
             formData.append("claim_message", message);
 
             const response = await axios.post(
-                "http://localhost/lost-found-api/claims.php",
+                "https://l-and-f-website.onrender.com/claims.php",
                 formData
             );
 
@@ -606,3 +606,4 @@ function ItemDetails() {
 }
 
 export default ItemDetails;
+

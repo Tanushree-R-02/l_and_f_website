@@ -26,7 +26,7 @@ function CreateAdmin() {
         try {
 
             const response = await axios.post(
-                "http://localhost/lost-found-api/create_admin.php",
+                "https://l-and-f-website.onrender.com/create_admin.php",
                 {
                     name: name,
                     email: email,
@@ -175,3 +175,4 @@ function CreateAdmin() {
 }
 
 export default CreateAdmin;
+

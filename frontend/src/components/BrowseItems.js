@@ -18,7 +18,7 @@ function BrowseItems() {
     const getItems = async () => {
         try {
             const response = await axios.get(
-                "http://localhost/lost-found-api/items.php"
+                "https://l-and-f-website.onrender.com/items.php"
             );
 
             setItems(response.data);
@@ -278,4 +278,5 @@ function BrowseItems() {
 }
 
 export default BrowseItems;
+
 

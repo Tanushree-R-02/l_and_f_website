@@ -18,11 +18,11 @@ function Dashboard() {
     const getItems = useCallback(async () => {
         try {
             const response = await axios.get(
-                "http://localhost/lost-found-api/items.php"
+                "https://l-and-f-website.onrender.com/items.php"
             );
 
             const claimsResponse = await axios.get(
-                "http://localhost/lost-found-api/claims.php"
+                "https://l-and-f-website.onrender.com/claims.php"
             );
 
             const allItems = response.data;
@@ -316,3 +316,4 @@ function Dashboard() {
 }
 
 export default Dashboard;
+

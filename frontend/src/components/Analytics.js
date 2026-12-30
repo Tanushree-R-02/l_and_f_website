@@ -14,7 +14,7 @@ function Analytics() {
 
         axios
             .get(
-                "http://localhost/lost-found-api/analytics.php"
+                "https://l-and-f-website.onrender.com/analytics.php"
             )
             .then((response) => {
 
@@ -473,4 +473,5 @@ function Analytics() {
 }
 
 export default Analytics;
+
 

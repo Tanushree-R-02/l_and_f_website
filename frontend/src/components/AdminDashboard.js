@@ -21,7 +21,7 @@ function AdminDashboard() {
         try {
 
             const response = await axios.get(
-                "http://localhost/lost-found-api/analytics.php"
+                "https://l-and-f-website.onrender.com/analytics.php"
             );
 
             console.log("Analytics response:", response.data);
@@ -475,3 +475,4 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
+

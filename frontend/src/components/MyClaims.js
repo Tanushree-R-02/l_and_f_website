@@ -16,11 +16,11 @@ function MyClaims() {
         try {
 
             const claimsResponse = await axios.get(
-                "http://localhost/lost-found-api/claims.php"
+                "https://l-and-f-website.onrender.com/claims.php"
             );
 
             const itemsResponse = await axios.get(
-                "http://localhost/lost-found-api/items.php"
+                "https://l-and-f-website.onrender.com/items.php"
             );
 
             const allClaims = Array.isArray(claimsResponse.data)
@@ -483,3 +483,4 @@ function MyClaims() {
 }
 
 export default MyClaims;
+

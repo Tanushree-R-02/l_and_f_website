@@ -82,7 +82,7 @@ function FoundItem() {
         try {
 
             const response = await axios.post(
-                "http://localhost/lost-found-api/items.php",
+                "https://l-and-f-website.onrender.com/items.php",
                 formData
             );
 
@@ -267,4 +267,5 @@ function FoundItem() {
 }
 
 export default FoundItem;
+
 

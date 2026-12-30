@@ -44,7 +44,7 @@ function UserManagement() {
         try {
 
             const response = await axios.get(
-                "http://localhost/lost-found-api/users.php"
+                "https://l-and-f-website.onrender.com/users.php"
             );
 
             setUsers(response.data);
@@ -83,7 +83,7 @@ function UserManagement() {
 
 
             const response = await axios.post(
-                "http://localhost/lost-found-api/users.php",
+                "https://l-and-f-website.onrender.com/users.php",
                 formData
             );
 
@@ -436,3 +436,4 @@ function UserManagement() {
 }
 
 export default UserManagement;
+

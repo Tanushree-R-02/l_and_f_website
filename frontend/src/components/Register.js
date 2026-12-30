@@ -23,7 +23,7 @@ function Register() {
         try {
 
             const response = await axios.post(
-                "http://localhost/lost-found-api/register.php",
+                "https://l-and-f-website.onrender.com/register.php",
                 formData
             );
 

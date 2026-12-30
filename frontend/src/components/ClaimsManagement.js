@@ -16,7 +16,7 @@ function ClaimsManagement() {
         try {
 
             const response = await axios.get(
-                "http://localhost/lost-found-api/claims_admin.php"
+                "https://l-and-f-website.onrender.com/claims_admin.php"
             );
 
             if (Array.isArray(response.data)) {
@@ -49,7 +49,7 @@ function ClaimsManagement() {
         try {
 
             const response = await axios.post(
-                "http://localhost/lost-found-api/claims_admin.php",
+                "https://l-and-f-website.onrender.com/claims_admin.php",
                 {
                     claim_id: claimId,
                     status: status
