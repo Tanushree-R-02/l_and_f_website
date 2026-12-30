@@ -1,4 +1,3 @@
-
 <?php
 
 include "db.php";
@@ -25,4 +24,3 @@ if ($result) {
 } else {
     echo "Registration failed";
 }
-

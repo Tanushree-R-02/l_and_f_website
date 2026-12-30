@@ -1,4 +1,3 @@
-
 <?php
 
 // Prevent output before headers
@@ -176,4 +175,3 @@ echo json_encode([
 ]);
 
 exit;
-?>
