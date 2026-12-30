@@ -1,4 +1,5 @@
 <?php
+
 header("Access-Control-Allow-Origin: https://landfwebsite.vercel.app");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
@@ -10,7 +11,7 @@ if ($_SERVER["REQUEST_METHOD"] == "OPTIONS") {
 
 include "db.php";
 
-// Function to return JSON response
+// JSON response function
 function sendResponse($success, $message, $statusCode = 200)
 {
     http_response_code($statusCode);
@@ -24,9 +25,115 @@ function sendResponse($success, $message, $statusCode = 200)
     exit;
 }
 
-// ================================
+// Upload image to Cloudinary
+function uploadImageToCloudinary($file)
+{
+    $cloudName = getenv("CLOUDINARY_CLOUD_NAME");
+    $uploadPreset = getenv("CLOUDINARY_UPLOAD_PRESET");
+
+    if (!$cloudName || !$uploadPreset) {
+        return [
+            "success" => false,
+            "message" => "Cloudinary configuration is missing."
+        ];
+    }
+
+    if ($file["error"] !== UPLOAD_ERR_OK) {
+        return [
+            "success" => false,
+            "message" => "Image upload failed."
+        ];
+    }
+
+    $extension = strtolower(
+        pathinfo($file["name"], PATHINFO_EXTENSION)
+    );
+
+    $allowedExtensions = ["jpg", "jpeg", "png", "gif", "webp"];
+
+    if (!in_array($extension, $allowedExtensions)) {
+        return [
+            "success" => false,
+            "message" => "Invalid image format."
+        ];
+    }
+
+    $mimeType = mime_content_type($file["tmp_name"]);
+
+    $allowedMimeTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp"
+    ];
+
+    if (!in_array($mimeType, $allowedMimeTypes)) {
+        return [
+            "success" => false,
+            "message" => "Invalid image file."
+        ];
+    }
+
+    $url = "https://api.cloudinary.com/v1_1/" .
+        $cloudName . "/image/upload";
+
+    $postData = [
+        "file" => new CURLFile(
+            $file["tmp_name"],
+            $mimeType,
+            basename($file["name"])
+        ),
+        "upload_preset" => $uploadPreset
+    ];
+
+    $ch = curl_init();
+
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+
+    curl_close($ch);
+
+    if ($response === false) {
+        error_log("Cloudinary connection error: " . $curlError);
+
+        return [
+            "success" => false,
+            "message" => "Unable to connect to image storage."
+        ];
+    }
+
+    $result = json_decode($response, true);
+
+    if (
+        $httpCode < 200 ||
+        $httpCode >= 300 ||
+        empty($result["secure_url"])
+    ) {
+        error_log("Cloudinary upload failed: " . $response);
+
+        return [
+            "success" => false,
+            "message" => "Unable to save image to Cloudinary."
+        ];
+    }
+
+    return [
+        "success" => true,
+        "url" => $result["secure_url"]
+    ];
+}
+
+
+// =================================
 // POST: ADD OR RESUBMIT ITEM
-// ================================
+// =================================
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -39,7 +146,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $item_type = trim($_POST["item_type"] ?? "");
     $posted_by = $_POST["posted_by"] ?? "";
 
-    // Check required details
     if (
         empty($item_name) ||
         empty($description) ||
@@ -50,12 +156,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         sendResponse(false, "Please fill in all required details.", 400);
     }
 
-    // Create uploads folder if it does not exist
-    $uploadFolder = __DIR__ . "/uploads/";
-
-    if (!is_dir($uploadFolder)) {
-        mkdir($uploadFolder, 0777, true);
-    }
 
     // =================================
     // RESUBMIT REJECTED LOST ITEM
@@ -69,7 +169,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             sendResponse(false, "Item ID is missing.", 400);
         }
 
-        // Check whether this rejected item belongs to the user
         $checkSql = "SELECT image
                      FROM items
                      WHERE id = $1
@@ -93,48 +192,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $oldItem = pg_fetch_assoc($checkResult);
 
-        // Keep the old image if no new image is uploaded
+        // Keep old image if no new image is selected
         $image = $oldItem["image"];
 
-        // Upload new image if selected
+        // Upload new image to Cloudinary if selected
         if (
             isset($_FILES["image"]) &&
             $_FILES["image"]["error"] != UPLOAD_ERR_NO_FILE
         ) {
 
-            if ($_FILES["image"]["error"] != UPLOAD_ERR_OK) {
-                sendResponse(false, "Image upload failed.", 400);
+            $uploadResult = uploadImageToCloudinary($_FILES["image"]);
+
+            if (!$uploadResult["success"]) {
+                sendResponse(false, $uploadResult["message"], 400);
             }
 
-            $originalName = basename($_FILES["image"]["name"]);
-
-            $extension = strtolower(
-                pathinfo($originalName, PATHINFO_EXTENSION)
-            );
-
-            $allowedExtensions = ["jpg", "jpeg", "png", "gif", "webp"];
-
-            if (!in_array($extension, $allowedExtensions)) {
-                sendResponse(false, "Invalid image format.", 400);
-            }
-
-            $newFileName = time() . "_" . uniqid() . "." . $extension;
-
-            $filePath = $uploadFolder . $newFileName;
-
-            if (
-                move_uploaded_file(
-                    $_FILES["image"]["tmp_name"],
-                    $filePath
-                )
-            ) {
-                $image = "uploads/" . $newFileName;
-            } else {
-                sendResponse(false, "Unable to save uploaded image.", 500);
-            }
+            $image = $uploadResult["url"];
         }
 
-        // Update the SAME item record
         $updateSql = "UPDATE items
                       SET item_name = $1,
                           description = $2,
@@ -167,11 +242,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (pg_affected_rows($updateResult) > 0) {
-            sendResponse(true, "Item resubmitted successfully. Waiting for admin verification.");
+            sendResponse(
+                true,
+                "Item resubmitted successfully. Waiting for admin verification."
+            );
         } else {
             sendResponse(false, "Item could not be resubmitted.", 500);
         }
     }
+
 
     // =================================
     // NORMAL ADD LOST OR FOUND ITEM
@@ -184,42 +263,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_FILES["image"]["error"] != UPLOAD_ERR_NO_FILE
     ) {
 
-        if ($_FILES["image"]["error"] != UPLOAD_ERR_OK) {
-            http_response_code(400);
-            echo "Image upload failed";
-            exit;
+        $uploadResult = uploadImageToCloudinary($_FILES["image"]);
+
+        if (!$uploadResult["success"]) {
+            sendResponse(false, $uploadResult["message"], 400);
         }
 
-        $originalName = basename($_FILES["image"]["name"]);
-
-        $extension = strtolower(
-            pathinfo($originalName, PATHINFO_EXTENSION)
-        );
-
-        $allowedExtensions = ["jpg", "jpeg", "png", "gif", "webp"];
-
-        if (!in_array($extension, $allowedExtensions)) {
-            http_response_code(400);
-            echo "Invalid image format";
-            exit;
-        }
-
-        $newFileName = time() . "_" . uniqid() . "." . $extension;
-
-        $filePath = $uploadFolder . $newFileName;
-
-        if (
-            move_uploaded_file(
-                $_FILES["image"]["tmp_name"],
-                $filePath
-            )
-        ) {
-            $image = "uploads/" . $newFileName;
-        } else {
-            http_response_code(500);
-            echo "Unable to upload image";
-            exit;
-        }
+        $image = $uploadResult["url"];
     }
 
     $sql = "INSERT INTO items
@@ -258,6 +308,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     exit;
 }
+
 
 // =================================
 // GET ALL ITEMS WITH USER NAME
