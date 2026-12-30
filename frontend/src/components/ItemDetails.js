@@ -1,6 +1,7 @@
+
 import { IMAGE_BASE } from "../config";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -17,11 +18,7 @@ function ItemDetails() {
     const navigate = useNavigate();
     const userId = localStorage.getItem("user_id");
 
-    useEffect(() => {
-        getItemDetails();
-    }, [id]);
-
-    const getItemDetails = async () => {
+    const getItemDetails = useCallback(async () => {
         try {
             const itemsResponse = await axios.get(
                 "http://localhost/lost-found-api/items.php"
@@ -116,7 +113,11 @@ function ItemDetails() {
         } catch (error) {
             console.log("Error loading item:", error);
         }
-    };
+    }, [id, userId]);
+
+    useEffect(() => {
+        getItemDetails();
+    }, [getItemDetails]);
 
     const submitClaim = async (e) => {
         e.preventDefault();

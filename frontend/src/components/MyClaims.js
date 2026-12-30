@@ -1,6 +1,7 @@
+
 import { IMAGE_BASE } from "../config";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 
 function MyClaims() {
@@ -10,11 +11,7 @@ function MyClaims() {
 
     const userId = localStorage.getItem("user_id");
 
-    useEffect(() => {
-        getData();
-    }, []);
-
-    const getData = async () => {
+    const getData = useCallback(async () => {
 
         try {
 
@@ -107,7 +104,11 @@ function MyClaims() {
 
         }
 
-    };
+    }, [userId]);
+
+    useEffect(() => {
+        getData();
+    }, [getData]);
 
 
     // Find item using ID

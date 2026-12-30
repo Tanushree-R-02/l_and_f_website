@@ -1,5 +1,6 @@
+
 import { IMAGE_BASE } from "../config";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -20,11 +21,7 @@ function ResubmitItem() {
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("");
 
-    useEffect(() => {
-        loadItem();
-    }, [id]);
-
-    const loadItem = async () => {
+    const loadItem = useCallback(async () => {
 
         try {
 
@@ -65,8 +62,11 @@ function ResubmitItem() {
 
         }
 
-    };
+    }, [id, userId]);
 
+    useEffect(() => {
+        loadItem();
+    }, [loadItem]);
 
     const handleSubmit = async (e) => {
 
@@ -113,7 +113,6 @@ function ResubmitItem() {
 
     };
 
-
     if (loading) {
         return <div className="resubmit-container">
             Loading item details...
@@ -128,7 +127,6 @@ function ResubmitItem() {
             </button>
         </div>;
     }
-
 
     return (
 
@@ -154,7 +152,6 @@ function ResubmitItem() {
                         required
                     />
 
-
                     <label>Description</label>
 
                     <textarea
@@ -163,7 +160,6 @@ function ResubmitItem() {
                         rows="5"
                         required
                     />
-
 
                     <label>Category</label>
 
@@ -180,7 +176,6 @@ function ResubmitItem() {
                         <option value="Others">Others</option>
                     </select>
 
-
                     <label>Location</label>
 
                     <input
@@ -189,7 +184,6 @@ function ResubmitItem() {
                         onChange={e => setLocation(e.target.value)}
                         required
                     />
-
 
                     <label>Current Image</label>
 
@@ -201,7 +195,6 @@ function ResubmitItem() {
                         />
                     )}
 
-
                     <label>Upload New Image (Optional)</label>
 
                     <input
@@ -209,7 +202,6 @@ function ResubmitItem() {
                         accept="image/*"
                         onChange={e => setImage(e.target.files[0])}
                     />
-
 
                     <div className="resubmit-buttons">
 

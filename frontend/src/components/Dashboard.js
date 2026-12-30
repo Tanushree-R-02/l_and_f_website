@@ -1,6 +1,7 @@
+
 import { IMAGE_BASE } from "../config";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -14,11 +15,7 @@ function Dashboard() {
 
     const navigate = useNavigate();
 
-    useEffect(() => {
-        getItems();
-    }, []);
-
-    const getItems = async () => {
+    const getItems = useCallback(async () => {
         try {
             const response = await axios.get(
                 "http://localhost/lost-found-api/items.php"
@@ -91,7 +88,11 @@ function Dashboard() {
         } catch (error) {
             console.log(error);
         }
-    };
+    }, [userId]);
+
+    useEffect(() => {
+        getItems();
+    }, [getItems]);
 
     const lostCount = items.filter(
         item => item.item_type === "Lost"

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -11,11 +12,7 @@ function MyMatches() {
 
     const userId = localStorage.getItem("user_id");
 
-    useEffect(() => {
-        getMatches();
-    }, []);
-
-    const getMatches = async () => {
+    const getMatches = useCallback(async () => {
 
         try {
 
@@ -27,19 +24,13 @@ function MyMatches() {
                 ? response.data
                 : [];
 
-
-
             const myLostItems = allItems.filter(item =>
 
                 item.item_type &&
                 item.item_type.toLowerCase() === "lost" &&
-
                 String(item.posted_by) === String(userId)
 
             );
-
-
-
 
             const rejected = myLostItems.filter(item =>
 
@@ -50,7 +41,6 @@ function MyMatches() {
 
             setRejectedItems(rejected);
 
-
             // REMOVE REJECTED REPORTS FROM MATCHING
 
             const activeLostItems = myLostItems.filter(item =>
@@ -60,18 +50,15 @@ function MyMatches() {
 
             );
 
-
             // GET FOUND ITEMS REPORTED BY OTHER USERS
 
             const foundItems = allItems.filter(item =>
 
                 item.item_type &&
                 item.item_type.toLowerCase() === "found" &&
-
                 String(item.posted_by) !== String(userId)
 
             );
-
 
             // MATCH LOST AND FOUND ITEMS
 
@@ -116,8 +103,11 @@ function MyMatches() {
 
         }
 
-    };
+    }, [userId]);
 
+    useEffect(() => {
+        getMatches();
+    }, [getMatches]);
 
     return (
 
@@ -140,7 +130,6 @@ function MyMatches() {
                 </p>
 
             </div>
-
 
             {/* REJECTED LOST REPORTS */}
 
@@ -183,7 +172,6 @@ function MyMatches() {
                                     {item.location || "-"}
                                 </p>
 
-
                                 {/* REJECTION STATUS */}
 
                                 <div className="rejection-status">
@@ -193,7 +181,6 @@ function MyMatches() {
                                     </span>
 
                                 </div>
-
 
                                 {/* ADMIN REJECTION REASON */}
 
@@ -211,7 +198,6 @@ function MyMatches() {
                                     </p>
 
                                 </div>
-
 
                                 {/* EDIT AND RESUBMIT */}
 
@@ -233,7 +219,6 @@ function MyMatches() {
                 </div>
 
             )}
-
 
             {/* MATCH LIST */}
 
@@ -280,11 +265,9 @@ function MyMatches() {
 
                             </div>
 
-
                             <div className="match-arrow">
                                 →
                             </div>
-
 
                             {/* POSSIBLE FOUND ITEM */}
 
