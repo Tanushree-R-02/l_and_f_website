@@ -33,6 +33,27 @@ function Login() {
 
                     localStorage.setItem("admin", "true");
 
+                    // Store admin account information
+                    localStorage.setItem(
+                        "admin_name",
+                        response.data.name
+                    );
+
+                    localStorage.setItem(
+                        "admin_email",
+                        response.data.email
+                    );
+
+                    localStorage.setItem(
+                        "admin_role",
+                        "Administrator"
+                    );
+
+                    localStorage.setItem(
+                        "admin_status",
+                        response.data.status || "Active"
+                    );
+
                     alert("Admin login successful");
 
                     navigate("/admin");

@@ -1,8 +1,20 @@
-
 import React from "react";
 import "../Admin.css";
 
 function AdminProfile() {
+
+    const adminName =
+        localStorage.getItem("admin_name") || "Administrator";
+
+    const adminEmail =
+        localStorage.getItem("admin_email") || "Not available";
+
+    const adminRole =
+        localStorage.getItem("admin_role") || "Administrator";
+
+    const adminStatus =
+        localStorage.getItem("admin_status") || "Active";
+
     return (
         <div className="admin-profile-page">
 
@@ -20,7 +32,6 @@ function AdminProfile() {
 
             <div className="admin-profile-layout">
 
-                {/* Main Profile Card */}
                 <div className="admin-profile-main">
 
                     <div className="admin-profile-cover"></div>
@@ -28,14 +39,14 @@ function AdminProfile() {
                     <div className="admin-profile-main-content">
 
                         <div className="admin-profile-avatar">
-                            A
+                            {adminName.charAt(0).toUpperCase()}
                         </div>
 
                         <div className="admin-profile-name">
-                            <h2>Administrator</h2>
+                            <h2>{adminName}</h2>
 
                             <span className="admin-profile-admin-badge">
-                                ADMINISTRATOR
+                                {adminRole.toUpperCase()}
                             </span>
                         </div>
 
@@ -50,18 +61,14 @@ function AdminProfile() {
                         <div className="admin-detail-item">
                             <div className="admin-detail-content">
                                 <span>Email Address</span>
-                                <strong>
-                                    admin@stellamaris.com
-                                </strong>
+                                <strong>{adminEmail}</strong>
                             </div>
                         </div>
 
                         <div className="admin-detail-item">
                             <div className="admin-detail-content">
                                 <span>Account Role</span>
-                                <strong>
-                                    Administrator
-                                </strong>
+                                <strong>{adminRole}</strong>
                             </div>
                         </div>
 
@@ -69,7 +76,7 @@ function AdminProfile() {
                             <div className="admin-detail-content">
                                 <span>Account Status</span>
                                 <strong className="admin-active-text">
-                                    Active
+                                    {adminStatus}
                                 </strong>
                             </div>
                         </div>
@@ -77,7 +84,6 @@ function AdminProfile() {
                     </div>
                 </div>
 
-                {/* Access Card */}
                 <div className="admin-profile-side">
 
                     <div className="admin-side-icon">
