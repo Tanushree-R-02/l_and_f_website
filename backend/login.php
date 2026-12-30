@@ -28,6 +28,12 @@ if (empty($email) || empty($password)) {
 }
 
 $email = trim($email);
+$login_type = trim($login_type);
+
+// TEMPORARY DEBUGGING
+error_log("LOGIN DEBUG: email=[" . $email . "]");
+error_log("LOGIN DEBUG: login_type=[" . $login_type . "]");
+error_log("LOGIN DEBUG: password_length=" . strlen($password));
 
 include "db.php";
 
@@ -69,6 +75,8 @@ if ($login_type === "admin") {
     $result = pg_query_params($conn, $sql, [$email]);
 
     if ($result === false) {
+        error_log("ADMIN DEBUG: Database query failed.");
+
         echo json_encode([
             "success" => false,
             "message" => "Database query failed."
@@ -115,7 +123,6 @@ if ($login_type === "admin") {
 
     exit;
 }
-
 
 // ------------------------------------
 // STUDENT LOGIN
