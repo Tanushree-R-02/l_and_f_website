@@ -24,21 +24,28 @@ function Register() {
 
             const response = await axios.post(
                 "https://l-and-f-website.onrender.com/register.php",
-                formData
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    }
+                }
             );
 
-            alert(response.data);
-
-            navigate("/login");
+            if (response.data.success) {
+                alert(response.data.message);
+                navigate("/login");
+            } else {
+                alert(response.data.message);
+            }
 
         } catch (error) {
 
             console.log(error);
-            alert("Registration failed");
+            alert("Registration failed. Please try again.");
 
         }
     };
-
 
     return (
 
@@ -67,7 +74,6 @@ function Register() {
 
                 </div>
 
-
                 <div className="auth-right">
 
                     <h2>Create Account</h2>
@@ -75,7 +81,6 @@ function Register() {
                     <p className="auth-subtitle">
                         Register as a student
                     </p>
-
 
                     <form onSubmit={registerUser}>
 
@@ -91,7 +96,6 @@ function Register() {
                             required
                         />
 
-
                         <label>Email</label>
 
                         <input
@@ -103,7 +107,6 @@ function Register() {
                             }
                             required
                         />
-
 
                         <label>Password</label>
 
@@ -117,7 +120,6 @@ function Register() {
                             required
                         />
 
-
                         <button
                             type="submit"
                             className="auth-submit"
@@ -126,7 +128,6 @@ function Register() {
                         </button>
 
                     </form>
-
 
                     <p className="auth-bottom">
 
